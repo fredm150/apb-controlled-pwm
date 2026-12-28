@@ -8,35 +8,41 @@ module apb_slave (
     input logic PWRITE,
     input logic PSEL,
     input logic PENABLE,
+    input logic [31:0] PRDATA,
     input logic [31:0] PWDATA,
 
     // output signals
     output logic PREADY,
 
-    output logic ENABLE,
-    output logic [7:0] DUTY,
-    ouput logic [7:0] PERIOD
+    // these three go into the pwm 
+    output logic enable,
+    output logic [7:0] duty,
+    ouput logic [7:0] period
 );
 
-    // instantiate registers ; RAM[0] :  ctrl/enable , RAM[1] : duty, RAM[2] : period
+    // instantiate registers ; RAM[0x00] :  ctrl/enable , RAM[0x04] : duty, RAM[0x08] : period
 
     logic [31:0] RAM [0:2];         // this basically means 3 registers in memeory space each of width 32 bits
     
     // read state logic 
     always_comb begin
-        RAM[PADDR] = PRDATA;
+        // read from the address in RAM
+        PRDATA = RAM[PADDR];
     end
 
     // write state logic
-    always_ff @(posedge clk) begin
-        if (PRESETn) begin
-            PWDATA <= 0;
-            PWRITE <= 0;
-            PENABLE <= 0;
-            PSEL <= 0;
+    always_ff @(posedge PCLK) begin
+        if (!PRESETn) begin
+
+        // reset the registers
+            RAM[0] <= 0;
+            RAM[1] <= 0;
+            RAM[2] <= 0;
         end 
-        else if (PSEL & PENABLE & PWRITE) begin
-            PWDATA <= RAM[PADDR];
+        else if (PSEL && PENABLE && PWRITE) begin
+
+            // write to RAM at address PADDR
+            RAM[PADDR] <= PWDATA;
         end
     end
 
