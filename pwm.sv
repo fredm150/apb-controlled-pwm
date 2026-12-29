@@ -1,3 +1,5 @@
+`timescale 1ns / 1ps
+
 module pulse_width (
     input logic clk,
     input logic rst_n,
@@ -26,9 +28,10 @@ module pulse_width (
         else begin
             count <= count + 1;
         end
-        
+
     end
 
+   
 
     // when is pwm_o high and when is it low?
    assign pwm_o = enable && (count < duty);  
